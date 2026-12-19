@@ -429,12 +429,18 @@ function sformLang(){const u=T();qin.placeholder=u.sPh;document.getElementById('
 const safeUrl=v=>typeof v==='string'&&/^https?:\/\//i.test(v)?v:'';
 const cut=(v,n)=>{v=String(v||'').trim();return v.length>n?v.slice(0,n-1)+'…':v};
 const GEN={28:['動作','Action'],12:['冒險','Adventure'],16:['動畫','Animation'],35:['喜劇','Comedy'],80:['犯罪','Crime'],99:['紀錄片','Documentary'],18:['劇情','Drama'],10751:['家庭','Family'],14:['奇幻','Fantasy'],36:['歷史','History'],27:['恐怖','Horror'],10402:['音樂','Music'],9648:['懸疑','Mystery'],10749:['愛情','Romance'],878:['科幻','Science fiction'],10770:['電視電影','TV movie'],53:['驚悚','Thriller'],10752:['戰爭','War'],37:['西部','Western'],10759:['動作冒險','Action & adventure'],10762:['兒童','Kids'],10763:['新聞','News'],10764:['真人秀','Reality'],10765:['科幻奇幻','Sci-fi & fantasy'],10766:['肥皂劇','Soap'],10767:['脫口秀','Talk'],10768:['戰爭政治','War & politics']};
-async function tmdbSearch(q,key){
- const base='https://api.themoviedb.org/3/search/multi?include_adult=false&page=1&api_key='+encodeURIComponent(key)+'&query='+encodeURIComponent(q);
- const [zh,en]=await Promise.all(['zh-TW','en-US'].map(l=>fetch(base+'&language='+l).then(r=>{if(!r.ok){const e=new Error('tmdb');e.status=r.status;throw e}return r.json()})));
- const ok=r=>r&&(r.media_type==='movie'||r.media_type==='tv'),zm={},er=(en.results||[]).filter(ok),zr=(zh.results||[]).filter(ok);
- zr.forEach(r=>zm[r.media_type+r.id]=r);const em=new Set(er.map(r=>r.media_type+r.id));
- return [...er,...zr.filter(r=>!em.has(r.media_type+r.id))].slice(0,12).map(e=>{const z=zm[e.media_type+e.id]||{},mv=e.media_type==='movie';
+// 簡體、繁體、英文搜尋結果一致：關鍵字先轉成簡繁兩種寫法，每種都搜，再按作品合併
+let zhc=null;
+function zhLoad(){return zhc||(zhc=new Promise(res=>{const mk=()=>{const z=window.ZHC;if(!z)return null;const f=str=>{const a=Array.from(str),m=new Map();for(let i=0;i+1<a.length;i+=2)m.set(a[i],a[i+1]);return m};return{s2t:f(z.s2t),t2s:f(z.t2s)}};if(window.ZHC)return res(mk());const sc=document.createElement('script');sc.src='zh-chars.js';sc.onload=()=>res(mk());sc.onerror=()=>{zhc=null;res(null)};document.head.appendChild(sc)}))}
+async function qVariants(q){const v=[q];if(/[\u3400-\u9fff]/.test(q)){const c=await zhLoad();if(c){const cv=m=>Array.from(q).map(ch=>m.get(ch)||ch).join('');v.push(cv(c.s2t),cv(c.t2s))}}return [...new Set(v)]}
+const qNorm=t=>String(t||'').toLowerCase().replace(/[\s·:：,，.。!！?？'"’「」《》()（）-]/g,'');
+async function tmdbSearch(qs,key){
+ const get=(q,l)=>fetch('https://api.themoviedb.org/3/search/multi?include_adult=false&page=1&api_key='+encodeURIComponent(key)+'&query='+encodeURIComponent(q)+'&language='+l).then(r=>{if(!r.ok){const e=new Error('tmdb');e.status=r.status;throw e}return r.json()});
+ const res=await Promise.all(qs.flatMap(q=>[get(q,'en-US'),get(q,'zh-TW')]));
+ const ok=r=>r&&(r.media_type==='movie'||r.media_type==='tv'),em={},zm={},pos={};
+ res.forEach((d,j)=>((d&&d.results)||[]).filter(ok).forEach((r,i)=>{const id=r.media_type+r.id;(j%2?zm:em)[id]=r;pos[id]=Math.min(pos[id]===undefined?99:pos[id],i)}));
+ const qn=new Set(qs.map(qNorm)),ex=id=>{const e=em[id]||{},z=zm[id]||{};return [e.title,e.name,e.original_title,e.original_name,z.title,z.name].some(t=>t&&qn.has(qNorm(t)))?1:0},pop=id=>(em[id]||zm[id]).popularity||0;
+ return Object.keys(pos).sort((a,b)=>(ex(b)-ex(a))||(pos[a]-pos[b])||(pop(b)-pop(a))).slice(0,12).map(id=>{const e=em[id]||zm[id],z=zm[id]||{},mv=e.media_type==='movie';
   const name=e.title||e.name||e.original_title||e.original_name||'',zname=z.title||z.name||'',orig=e.original_title||e.original_name||'',
    yr=String(e.release_date||e.first_air_date||'').slice(0,4),g=(e.genre_ids||[]).map(i=>GEN[i]).filter(Boolean).slice(0,3),
    og=orig&&orig!==name&&orig!==zname?orig:'';
@@ -446,10 +452,11 @@ async function tmdbSearch(q,key){
    img:e.poster_path?'https://image.tmdb.org/t/p/w342'+e.poster_path:'',
    ek:'tmdb:'+e.media_type+':'+e.id,o:'https://www.themoviedb.org/'+e.media_type+'/'+e.id,ol:'TMDB 頁面',rv:'https://www.themoviedb.org/'+e.media_type+'/'+e.id+'/reviews',src:'tmdb'};
   return {k:mv?'movies':'tv',x}})}
-async function wikiSearch(q){
+async function wikiSearch(qs){
  const W='https://www.wikidata.org/w/api.php?format=json&origin=*&';
- const s=await fetch(W+'action=query&list=search&srlimit=10&srsearch='+encodeURIComponent(q+' haswbstatement:P7937=Q2743|P31=Q2743')).then(r=>r.json());
- const ids=((s.query&&s.query.search)||[]).map(h=>h.title).filter(t=>/^Q\d+$/.test(t));if(!ids.length)return [];
+ const ss=await Promise.all(qs.map(q=>fetch(W+'action=query&list=search&srlimit=10&srsearch='+encodeURIComponent(q+' haswbstatement:P7937=Q2743|P31=Q2743')).then(r=>r.json()).catch(()=>({}))));
+ const lists=ss.map(s=>((s.query&&s.query.search)||[]).map(h=>h.title).filter(t=>/^Q\d+$/.test(t))),ids=[];
+ for(let i=0;i<10;i++)lists.forEach(l=>{if(l[i]&&!ids.includes(l[i]))ids.push(l[i])});ids.splice(10);if(!ids.length)return [];
  const g=await fetch(W+'action=wbgetentities&props=labels|descriptions|claims|sitelinks/urls&languages=zh-tw|zh-hant|zh-hk|zh|en&sitefilter=enwiki|zhwiki&ids='+ids.join('|')).then(r=>r.json());
  const v=(c,p)=>{const a=c&&c[p];return a&&a[0]&&a[0].mainsnak&&a[0].mainsnak.datavalue?a[0].mainsnak.datavalue.value:null};
  return ids.map(id=>g.entities&&g.entities[id]).filter(Boolean).map(e=>{const L=e.labels||{},Ds=e.descriptions||{},c=e.claims||{},sl=e.sitelinks||{};
@@ -470,8 +477,9 @@ function link10(r){const e=reg(r.k,r.x);if(e)for(const k of ['movies','tv','musi
 async function doSearch(){const q=SR.q.trim();if(!q)return;const my=++SR.seq,key=String(window.TMDB_KEY||'').trim(),kind=SR.k,notes=[];
  SR.busy=true;SR.items=[];SR.note='';rerender();
  const jobs=[];
- if(kind!=='musicals'){if(key)jobs.push(tmdbSearch(q,key).catch(e=>{notes.push(e&&e.status===401?'badKey':'netErr');return []}));else notes.push('noKey')}
- if(kind==='all'||kind==='musicals')jobs.push(wikiSearch(q).catch(()=>{notes.push('netErr');return []}));
+ const qs=await qVariants(q);if(my!==SR.seq)return;
+ if(kind!=='musicals'){if(key)jobs.push(tmdbSearch(qs,key).catch(e=>{notes.push(e&&e.status===401?'badKey':'netErr');return []}));else notes.push('noKey')}
+ if(kind==='all'||kind==='musicals')jobs.push(wikiSearch(qs).catch(()=>{notes.push('netErr');return []}));
  const res=(await Promise.all(jobs)).flat();if(my!==SR.seq)return;
  const seen=new Set();SR.items=res.filter(r=>kind==='all'||r.k===kind).map(link10).filter(r=>{const id=fid(r.k,r.x.t);if(seen.has(id))return false;seen.add(id);return true});
  SR.items.forEach(r=>{const id=fid(r.k,r.x.t);if(r.x.src&&!EXTRA[id])EXTRA[id]={k:r.k,x:r.x}});

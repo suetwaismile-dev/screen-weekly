@@ -9,6 +9,7 @@
 - `index.html`：網站本體，本週榜單資料也在裡面。
 - `firebase-config.js`：登入用的設定，要從 Firebase 複製貼上（見下面第 6 步）。
 - `tmdb-config.js`：搜尋電影和劇集用的 TMDB 金鑰（v3 API Key），由站主自己在 GitHub 上貼入。留空的話只能搜尋音樂劇（音樂劇用 Wikidata，不用金鑰）。
+- `zh-chars.js`：搜尋用的簡體／繁體單字對照表（取自 OpenCC，Apache License 2.0），用簡體、繁體或英文搜尋都會得到同樣的結果。不用改。
 - `cloud.js`：Google 登入、同步收藏和共享評價。
 - `firestore.rules`：資料庫的權限規則：登入的人都能看評價，每個人只能改自己的收藏和評價，站主可以刪除任何評價。
 - `manifest.webmanifest`、`sw.js`、`icons/`：讓網站可以安裝成 App、離線也能打開。
