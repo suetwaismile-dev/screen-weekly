@@ -138,7 +138,7 @@ footer{padding-block:20px;font-size:13px;color:var(--soft)}
   <button id="tab-tv" role="tab" data-k="tv">劇集 TV</button>
   <button id="tab-musicals" role="tab" data-k="musicals">音樂劇 Musicals</button>
   <button id="tab-favs" role="tab" data-k="favs">收藏與評價</button>
-  <button type="button" id="install" class="navb" hidden>安裝 App</button><button type="button" id="auth" class="navb" hidden></button>
+  <button type="button" id="install" class="navb">安裝 App</button><button type="button" id="auth" class="navb" hidden></button>
   <div class="lang" role="group" aria-label="語言 Language"><button type="button" id="lang-zh" data-l="zh">繁中</button><button type="button" id="lang-en" data-l="en">EN</button><button type="button" id="lang-bi" data-l="bi">中英</button></div>
  </div>
 </nav>
@@ -147,6 +147,7 @@ footer{padding-block:20px;font-size:13px;color:var(--soft)}
  <div class="wrap">
   <p class="lead" id="lead"></p>
   <p class="authmsg" id="authmsg" hidden></p>
+  <div class="authmsg" id="installhelp" hidden></div>
   <ol id="list"></ol>
  </div>
 </main>
@@ -363,8 +364,18 @@ window.APP={
   if(first)for(const id in localReviews)if(!mineR[id]){mineR[id]=localReviews[id];cloud.saveRev(id,localReviews[id]).catch(cloudFail)}
   reviews=mineR;shared=sh;rerender()}
 };
-let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;instB.hidden=false});
-instB.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;instB.hidden=true});
+let deferred=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(standalone)instB.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;instB.hidden=false});
+addEventListener('appinstalled',()=>{instB.hidden=true;help.hidden=true});
+const help=document.getElementById('installhelp');
+function installTip(){const ua=navigator.userAgent,E=lang==='en';
+ const inApp=/MicroMessenger|Line\/|FBAN|FBAV|Instagram|Weibo|QQ\/|DingTalk|XiaoHongShu|Douyin|aweme/i.test(ua),ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/.test(ua),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+ if(inApp)return E?'You\u2019re inside an app\u2019s built-in browser (such as WeChat or LINE), which can\u2019t install apps. Tap the \u201c\u2026\u201d menu, choose \u201cOpen in browser\u201d, then tap \u201cInstall app\u201d again.':'你正在 App 內建的瀏覽器（例如微信、LINE）裡，這裡沒辦法安裝。請點右上角「…」，選「在瀏覽器中打開」，再點一次「安裝 App」。';
+ if(ios&&safari)return E?'On iPhone: tap the Share button (the square with an up arrow) at the bottom, scroll down, tap \u201cAdd to Home Screen\u201d, then \u201cAdd\u201d.':'iPhone：點畫面下方的「分享」按鈕（方框加向上箭頭），往下滑點「加入主畫面」，再點「新增」。';
+ if(ios)return E?'On iPhone: tap the Share button next to the address bar and choose \u201cAdd to Home Screen\u201d. If it isn\u2019t there, open this page in Safari and do it there.':'iPhone：點網址列旁的「分享」按鈕，選「加入主畫面」。如果沒有這個選項，請改用 Safari 打開這個網址再操作。';
+ if(android)return E?'On Android: tap the \u22ee menu at the top right and choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d. If your phone\u2019s built-in browser has neither, open this page in Chrome or Edge.':'Android：點右上角「⋮」選單，選「安裝應用程式」或「加到主畫面」。如果手機內建的瀏覽器沒有這個選項，請改用 Chrome 或 Edge 打開這個網址。';
+ return E?'On a computer: in Chrome or Edge, click the install icon at the right of the address bar, or choose \u201cInstall ScreenWeekly\u201d in the browser menu.':'電腦：在 Chrome 或 Edge 點網址列右邊的安裝圖示，或在瀏覽器選單選「安裝影窗」。'}
+instB.addEventListener('click',async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}help.textContent=installTip();help.hidden=!help.hidden;if(!help.hidden)help.scrollIntoView({block:'nearest'})});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 const langBtns=[...document.querySelectorAll('.lang button')];
 function applyLang(){document.documentElement.lang=lang==='en'?'en':'zh-Hant';document.title=lang==='en'?'ScreenWeekly':'影窗 ScreenWeekly';

@@ -3,6 +3,7 @@
   "short_name": "影窗",
   "description": "每週全球評分最高的電影、劇集和音樂劇，繁中／英文對照。",
   "lang": "zh-Hant",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
