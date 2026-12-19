@@ -446,24 +446,31 @@ async function tmdbSearch(qs,key){
    img:e.poster_path?'https://image.tmdb.org/t/p/w342'+e.poster_path:'',
    ek:'tmdb:'+e.media_type+':'+e.id,o:'https://www.themoviedb.org/'+e.media_type+'/'+e.id,ol:'TMDB 頁面',rv:'https://www.themoviedb.org/'+e.media_type+'/'+e.id+'/reviews',src:'tmdb'};
   return {k:mv?'movies':'tv',x}})}
-async function wikiSearch(qs){
+async function wikiSearch(qs,kind){
  const W='https://www.wikidata.org/w/api.php?format=json&origin=*&';
- const ss=await Promise.all(qs.map(q=>fetch(W+'action=query&list=search&srlimit=10&srsearch='+encodeURIComponent(q+' haswbstatement:P7937=Q2743|P31=Q2743')).then(r=>r.json()).catch(()=>({}))));
+ const CL={musicals:['Q2743'],movies:['Q11424','Q202866','Q93204','Q24869','Q506240','Q226730'],tv:['Q5398426','Q1259759','Q581714','Q526877','Q63952888']};
+ const ks=kind==='all'?['movies','tv','musicals']:[kind],flt=ks.flatMap(k=>CL[k].map(c=>'P31='+c)).concat(ks.includes('musicals')?['P7937=Q2743']:[]).join('|');
+ const ss=await Promise.all(qs.map(q=>fetch(W+'action=query&list=search&srlimit=10&srsearch='+encodeURIComponent(q+' haswbstatement:'+flt)).then(r=>r.json()).catch(()=>({}))));
  const lists=ss.map(s=>((s.query&&s.query.search)||[]).map(h=>h.title).filter(t=>/^Q\d+$/.test(t))),ids=[];
- for(let i=0;i<10;i++)lists.forEach(l=>{if(l[i]&&!ids.includes(l[i]))ids.push(l[i])});ids.splice(10);if(!ids.length)return [];
+ for(let i=0;i<10;i++)lists.forEach(l=>{if(l[i]&&!ids.includes(l[i]))ids.push(l[i])});ids.splice(12);if(!ids.length)return [];
  const g=await fetch(W+'action=wbgetentities&props=labels|descriptions|claims|sitelinks/urls&languages=zh-tw|zh-hant|zh-hk|zh|en&sitefilter=enwiki|zhwiki&ids='+ids.join('|')).then(r=>r.json());
  const v=(c,p)=>{const a=c&&c[p];return a&&a[0]&&a[0].mainsnak&&a[0].mainsnak.datavalue?a[0].mainsnak.datavalue.value:null};
+ const all=(c,p)=>((c&&c[p])||[]).map(a=>a.mainsnak&&a.mainsnak.datavalue&&a.mainsnak.datavalue.value&&a.mainsnak.datavalue.value.id).filter(Boolean);
+ const NM={movies:['電影','Film'],tv:['劇集','TV series'],musicals:['音樂劇','Musical']};
  return ids.map(id=>g.entities&&g.entities[id]).filter(Boolean).map(e=>{const L=e.labels||{},Ds=e.descriptions||{},c=e.claims||{},sl=e.sitelinks||{};
+  const p31=all(c,'P31'),k=p31.some(q=>CL.musicals.includes(q))||all(c,'P7937').includes('Q2743')?'musicals':p31.some(q=>CL.tv.includes(q))?'tv':p31.some(q=>CL.movies.includes(q))?'movies':'';
+  if(!k||!ks.includes(k))return null;
   const lv=o=>o&&o.value||'',en=lv(L.en),zh=lv(L['zh-tw'])||lv(L['zh-hant'])||lv(L['zh-hk'])||lv(L.zh),
-   tm=v(c,'P1191')||v(c,'P577')||v(c,'P571'),yr=tm&&tm.time?tm.time.slice(1,5):'',f=v(c,'P18'),site=safeUrl(v(c,'P856')),
+   tm=v(c,'P1191')||v(c,'P577')||v(c,'P580')||v(c,'P571'),yr=tm&&tm.time?tm.time.slice(1,5):'',f=v(c,'P18'),site=safeUrl(v(c,'P856')),
    tmv=v(c,'P4947'),ttv=v(c,'P4983'),ek=typeof tmv==='string'&&/^\d+$/.test(tmv)?'tmdb:movie:'+tmv:typeof ttv==='string'&&/^\d+$/.test(ttv)?'tmdb:tv:'+ttv:'wd:'+e.id,
+   tu=/^tmdb:/.test(ek)?'https://www.themoviedb.org/'+ek.split(':')[1]+'/'+ek.split(':')[2]:'',
    wk=safeUrl(sl.zhwiki&&sl.zhwiki.url),wen=safeUrl(sl.enwiki&&sl.enwiki.url),name=en||zh||e.id;
-  const x={ek,t:name+(/^\d{4}$/.test(yr)?' ('+yr+')':''),z:zh&&zh!==name?zh:'暫無中文譯名',m:[yr,'音樂劇'].filter(Boolean).join(' · '),me:[yr,'Musical'].filter(Boolean).join(' · '),s:[],
+  const x={ek,t:name+(/^\d{4}$/.test(yr)?' ('+yr+')':''),z:zh&&zh!==name?zh:'暫無中文譯名',m:[yr,NM[k][0]].filter(Boolean).join(' · '),me:[yr,NM[k][1]].filter(Boolean).join(' · '),s:[],
    pz:cut(lv(Ds['zh-tw'])||lv(Ds['zh-hant'])||lv(Ds['zh-hk'])||lv(Ds.zh),300)||'Wikidata 暫無中文簡介。',pe:cut(lv(Ds.en),300)||'No English description on Wikidata yet.',r:'',n:'',
    img:typeof f==='string'?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=480':'',
    cr:typeof f==='string'?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_')):'',
-   o:site,ol:'官網',rv:(lang==='en'?wen||wk:wk||wen)||'https://www.wikidata.org/wiki/'+e.id,rl:wen||wk?'維基百科':'Wikidata',src:'wd'};
-  return {k:'musicals',x}})}
+   o:k==='musicals'?site:tu||site,ol:k!=='musicals'&&tu?'TMDB 頁面':'官網',rv:(lang==='en'?wen||wk:wk||wen)||'https://www.wikidata.org/wiki/'+e.id,rl:wen||wk?'維基百科':'Wikidata',src:'wd'};
+  return {k,x}}).filter(Boolean)}
 const yrOf=x=>{const m=String(x.m||'').match(/^(\d{4})/);return m?+m[1]:0};
 function link10(r){const e=reg(r.k,r.x);if(e)for(const k of ['movies','tv','musicals']){const h=D[k]?[...D[k].items,...(D[k].extra||[])].find(p=>ekOf(p)===e):null;if(h)return{k,x:h}}
  const base=r.x.t.replace(/ \(\d{4}\)$/,'').toLowerCase(),y=yrOf(r.x),pool=r.k==='tv'?[...D.tv.items,...(D.tv.extra||[])]:(D[r.k]?D[r.k].items:[]);
@@ -473,7 +480,7 @@ async function doSearch(){const q=SR.q.trim();if(!q)return;const my=++SR.seq,key
  const jobs=[];
  const qs=await qVariants(q);if(my!==SR.seq)return;
  if(kind!=='musicals'){if(key)jobs.push(tmdbSearch(qs,key).catch(e=>{notes.push(e&&e.status===401?'badKey':'netErr');return []}));else notes.push('noKey')}
- if(kind==='all'||kind==='musicals')jobs.push(wikiSearch(qs).catch(()=>{notes.push('netErr');return []}));
+ jobs.push(wikiSearch(qs,kind).catch(()=>{notes.push('netErr');return []}));
  const res=(await Promise.all(jobs)).flat();if(my!==SR.seq)return;
  const seen=new Set();SR.items=res.filter(r=>kind==='all'||r.k===kind).map(link10).filter(r=>{const id=fid(r.k,r.x.t);if(seen.has(id))return false;seen.add(id);return true});
  SR.items.forEach(r=>{const id=fid(r.k,r.x.t);if(r.x.src&&!EXTRA[id])EXTRA[id]={k:r.k,x:r.x}});
