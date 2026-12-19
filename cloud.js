@@ -47,7 +47,7 @@ async function start() {
       delFav: id => fs.deleteDoc(fs.doc(favCol, enc(id))),
       saveRev: (id, r) => fs.setDoc(fs.doc(revCol, u.uid + '__' + enc(id)), pack({
         k: r.k, x: r.x, r: r.r || 0, w: r.w || '', s: r.s || 0, t: r.t || '', d: r.d || '', e: r.e || '',
-        tid: id, uid: u.uid, name: u.displayName || '', ts: Date.now()
+        tid: id, uid: u.uid, name: u.displayName || '', ts: r.mts || Date.now()
       })),
       delRev: id => fs.deleteDoc(fs.doc(revCol, u.uid + '__' + enc(id))),
       modDel: rid => fs.deleteDoc(fs.doc(revCol, rid)),
