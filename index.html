@@ -111,8 +111,11 @@ li.poster{grid-template-columns:minmax(0,220px) minmax(0,1fr)}li.poster .pic{asp
 .sform{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.sform[hidden]{display:none}.sform input,.sform select{font:16px/1.2 inherit;font-family:inherit;min-height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;color:#1d1416;padding:0 16px}.sform input{flex:1 1 220px;min-width:0}.sform input:focus-visible,.sform select:focus-visible,.sform button:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
 li.fd{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}.fd .th{width:64px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,var(--red),#2a0710)}.fd .th img{width:100%;height:100%;object-fit:cover;display:block}.fd h3{margin:0;font-size:18px;line-height:1.3}.fd h3 .zh{display:inline;font-size:15px}.fd .who{font-size:14px;color:var(--soft);margin-top:4px}.fd .who .pb{margin:0 6px 0 0}.fd .myrate{font-size:18px;margin-top:4px}
 .credit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:20px}.credit img{height:16px;width:auto;display:block}
+/* 導覽列分組：榜單｜發現｜我的｜設定 */
+nav .wrap{column-gap:22px}.ng{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.g4{margin-left:auto}.navb,.navb+.navb{margin-left:0}.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}nav .g2 button{display:inline-flex;align-items:center;gap:6px;background:transparent;border-color:var(--red);color:var(--red)}nav .g2 button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}.g4 .lang button{min-height:34px;min-width:38px;padding:0 8px;font-size:13px}nav .inst{width:36px;min-height:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}nav .inst[hidden]{display:none}nav .inst .ic{width:18px;height:18px}nav .av{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;font-weight:700;background:var(--red);color:#fff;border-color:var(--red)}nav .av img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:760px){nav .wrap{column-gap:14px}}
 /* 深色模式：沿用淺色模式的設計，頁面底色、標題區和說明區換成深色，按鈕和卡片維持白底 */
-@media (prefers-color-scheme:dark){:root{--bg:#140b0e;--ink:#f3eaec;--soft:#b9a7ab;--line:#3a2328;--deep:#0b0708}header{border-bottom:3px solid var(--spot)}section.method{border-top:3px solid var(--spot)}section.method a{color:var(--spot)}nav button{border-color:#fff;color:#1d1416}.lang{border-color:#fff;background:#fff}.lang button[aria-pressed=true]{background:#1d1416;color:#fff}.plats label{border-color:#fff;color:#1d1416}.authmsg{color:#1d1416}li.card,li.fd{--ink:#1d1416;--soft:#6b5a5e;--line:#ecdfe2;--bg:#fbf8f6;color:var(--ink);border-color:#fff}.plats input,li.card,li.fd,.sform input,.sform select{color-scheme:light}.sform input,.sform select{border-color:#fff}}
+@media (prefers-color-scheme:dark){:root{--bg:#140b0e;--ink:#f3eaec;--soft:#b9a7ab;--line:#3a2328;--deep:#0b0708}header{border-bottom:3px solid var(--spot)}section.method{border-top:3px solid var(--spot)}section.method a{color:var(--spot)}nav button{border-color:#fff;color:#1d1416}nav .g2 button{background:transparent;border-color:#fff;color:#fff}nav .g2 button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}nav .av{border-color:#fff}.lang{border-color:#fff;background:#fff}.lang button[aria-pressed=true]{background:#1d1416;color:#fff}.plats label{border-color:#fff;color:#1d1416}.authmsg{color:#1d1416}li.card,li.fd{--ink:#1d1416;--soft:#6b5a5e;--line:#ecdfe2;--bg:#fbf8f6;color:var(--ink);border-color:#fff}.plats input,li.card,li.fd,.sform input,.sform select{color-scheme:light}.sform input,.sform select{border-color:#fff}}
 </style>
 </head>
 <body>
@@ -151,14 +154,23 @@ li.fd{background:var(--card);color:var(--ink);border:1px solid var(--line);borde
 
 <nav class="band" aria-label="榜單分類">
  <div class="wrap" role="tablist">
-  <button id="tab-movies" role="tab" data-k="movies">電影 Film</button>
-  <button id="tab-tv" role="tab" data-k="tv">劇集 TV</button>
-  <button id="tab-musicals" role="tab" data-k="musicals">音樂劇 Musicals</button>
-  <button id="tab-favs" role="tab" data-k="favs">收藏與評價</button>
-  <button id="tab-search" role="tab" data-k="search">搜尋</button>
-  <button id="tab-feed" role="tab" data-k="feed">大家的評價</button>
-  <button type="button" id="install" class="navb">安裝 App</button><button type="button" id="auth" class="navb" hidden></button>
-  <div class="lang" role="group" aria-label="語言 Language"><button type="button" id="lang-zh" data-l="zh">繁中</button><button type="button" id="lang-en" data-l="en">EN</button><button type="button" id="lang-bi" data-l="bi">中英</button></div>
+  <div class="ng g1" role="presentation">
+   <button id="tab-movies" role="tab" data-k="movies">電影 Film</button>
+   <button id="tab-tv" role="tab" data-k="tv">劇集 TV</button>
+   <button id="tab-musicals" role="tab" data-k="musicals">音樂劇 Musicals</button>
+  </div>
+  <div class="ng g2" role="presentation">
+   <button id="tab-search" role="tab" data-k="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span class="tl">搜尋</span></button>
+   <button id="tab-feed" role="tab" data-k="feed"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="tl">大家的評價</span></button>
+  </div>
+  <div class="ng g3" role="presentation">
+   <button id="tab-favs" role="tab" data-k="favs">收藏與評價</button>
+   <button type="button" id="auth" class="navb" hidden></button>
+  </div>
+  <div class="ng g4" role="presentation">
+   <div class="lang" role="group" aria-label="語言 Language"><button type="button" id="lang-zh" data-l="zh">繁中</button><button type="button" id="lang-en" data-l="en">EN</button><button type="button" id="lang-bi" data-l="bi">中英</button></div>
+   <button type="button" id="install" class="navb inst" aria-label="安裝 App" title="安裝 App"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+  </div>
  </div>
 </nav>
 
@@ -470,7 +482,7 @@ list.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');i
  snap();show(cur);popId=null;
  if(act==='write'||act==='edit'||act==='star'){const ta=document.getElementById('rv-text');if(ta&&act!=='star')ta.focus()}});
 const authB=document.getElementById('auth'),amsg=document.getElementById('authmsg'),instB=document.getElementById('install');
-function renderAuth(){const u=T();authB.hidden=!authApi;authB.textContent=user?u.signOut+(user.displayName?' · '+user.displayName:''):u.signIn;
+function renderAuth(){const u=T();authB.hidden=!authApi;authB.classList.toggle('av',!!user);if(user){const nm=user.displayName||'',ph=user.photoURL&&/^https:\/\//.test(user.photoURL)?user.photoURL:'';authB.innerHTML=ph?`<img src="${esc(ph)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc((nm||'?').slice(0,1)).replace(/'/g,'')}'))">`:esc((nm||'?').slice(0,1));authB.title=authB.ariaLabel=u.signOut+(nm?' · '+nm:'');authB.setAttribute('aria-label',authB.title)}else{authB.textContent=u.signIn;authB.removeAttribute('title');authB.removeAttribute('aria-label')}
  const m=authMsg||(user&&cloud?u.cloudOn:'');amsg.hidden=!m;amsg.textContent=m}
 function cloudFail(e){authMsg=T().cloudErr;renderAuth()}
 function rerender(){if(editing){pending=true;return}show(cur)}
@@ -507,7 +519,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
 const langBtns=[...document.querySelectorAll('.lang button')];
 function applyLang(){document.documentElement.lang=lang==='en'?'en':'zh-Hant';document.title=lang==='en'?'ScreenWeekly':'影窗 ScreenWeekly';
  document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.zh===undefined)el.dataset.zh=el.innerHTML;el.innerHTML=lang==='en'?el.dataset.en:el.dataset.zh});
- langBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));instB.textContent=T().install;renderAuth();tabs.forEach(b=>{if(b.dataset.k!=='favs')b.textContent=T().tabs[b.dataset.k]});sformLang()}
+ langBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));instB.setAttribute('aria-label',T().install);instB.title=T().install;renderAuth();tabs.forEach(b=>{if(b.dataset.k!=='favs')(b.querySelector('.tl')||b).textContent=T().tabs[b.dataset.k]});sformLang()}
 langBtns.forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem(LS,lang)}catch(e){}applyLang();show(cur)}));
 const boot=d=>{applyLang();if(d&&d.editing){editing=d.editing;draft=d.draft||draft}show(location.hash.slice(1))};
 tabs.forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.k;show(b.dataset.k)}));
