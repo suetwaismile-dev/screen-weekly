@@ -10,7 +10,7 @@ try { new Function(js); } catch (e) { console.error('語法錯誤：', e.message
 // 在假的瀏覽器環境裡跑一次，取出 D
 const el = () => ({ textContent: '', innerHTML: '', hidden: false, dataset: {}, setAttribute() {}, addEventListener() {}, scrollIntoView() {} });
 const sandbox = {
-  document: { documentElement: { dataset: {} }, title: '', getElementById: () => el(), querySelectorAll: () => [] },
+  document: { documentElement: { dataset: {} }, title: '', getElementById: () => el(), querySelector: () => el(), querySelectorAll: () => [] },
   location: { hash: '', protocol: 'file:', hostname: '' }, navigator: { userAgent: '' },
   localStorage: { getItem: () => null, setItem() {} }, matchMedia: () => ({ matches: false }),
   addEventListener() {}, window: {}
