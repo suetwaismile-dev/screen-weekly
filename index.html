@@ -19,8 +19,6 @@
 <meta name="apple-mobile-web-app-title" content="影窗">
 <style>
 :root{color-scheme:light dark;--bg:#fbf8f6;--ink:#1d1416;--soft:#6b5a5e;--card:#ffffff;--line:#ecdfe2;--red:#9d1b33;--deep:#7a1226;--spot:#ffd84d;--chip:#f6e7ea}
-/* 深色模式：沿用淺色模式的設計，頁面底色、標題區和說明區換成深色，按鈕和卡片維持白底 */
-@media (prefers-color-scheme:dark){:root{--bg:#140b0e;--ink:#f3eaec;--soft:#b9a7ab;--line:#3a2328;--deep:#0b0708}header{border-bottom:3px solid var(--spot)}section.method{border-top:3px solid var(--spot)}section.method a{color:var(--spot)}nav button{border-color:#fff;color:#1d1416}.lang{border-color:#fff;background:#fff}.lang button[aria-pressed=true]{background:#1d1416;color:#fff}.plats label{border-color:#fff;color:#1d1416}.authmsg{color:#1d1416}li.card{--ink:#1d1416;--soft:#6b5a5e;--line:#ecdfe2;--bg:#fbf8f6;color:var(--ink);border-color:#fff}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
@@ -102,6 +100,8 @@ section.method a{color:#fff}
 footer{padding-block:20px;font-size:13px;color:var(--soft)}
 @media(max-width:760px){header .wrap{grid-template-columns:1fr}header svg{max-height:200px}.plot{grid-template-columns:1fr}.plot p+p{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}.mgrid{grid-template-columns:1fr}li.card,li.musicals{grid-template-columns:1fr}li.musicals .pic{aspect-ratio:3/2}}
 @media(prefers-reduced-motion:no-preference){.beam{animation:sway 9s ease-in-out infinite alternate;transform-origin:50% 0}@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
+/* 深色模式：沿用淺色模式的設計，頁面底色、標題區和說明區換成深色，按鈕和卡片維持白底 */
+@media (prefers-color-scheme:dark){:root{--bg:#140b0e;--ink:#f3eaec;--soft:#b9a7ab;--line:#3a2328;--deep:#0b0708}header{border-bottom:3px solid var(--spot)}section.method{border-top:3px solid var(--spot)}section.method a{color:var(--spot)}nav button{border-color:#fff;color:#1d1416}.lang{border-color:#fff;background:#fff}.lang button[aria-pressed=true]{background:#1d1416;color:#fff}.plats label{border-color:#fff;color:#1d1416}.authmsg{color:#1d1416}li.card{--ink:#1d1416;--soft:#6b5a5e;--line:#ecdfe2;--bg:#fbf8f6;color:var(--ink);border-color:#fff}}
 </style>
 </head>
 <body>
