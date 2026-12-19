@@ -1,32 +1,40 @@
 rules_version = '2';
-// 只有名單（config/allowlist 文件裡的 emails 陣列）上的 Google 帳號可以讀寫。
+// 任何用 Google 登入（電子郵件已驗證）的人都能看評價；每個人只能新增、修改、刪除自己的收藏和評價。
+// 站主（config/admins 文件裡 emails 陣列中的帳號）可以刪除任何人的評價。
 service cloud.firestore {
   match /databases/{database}/documents {
-    function allowed() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/config/allowlist)
-        && request.auth.token.email in get(/databases/$(database)/documents/config/allowlist).data.emails;
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/admins)
+        && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
     }
     match /config/{doc} {
-      allow read: if allowed();
+      allow read: if signedIn();
       allow write: if false;
     }
-    // 每個人自己的收藏，只有本人看得到
+    // 自己的收藏，只有本人看得到
     match /users/{uid}/favs/{id} {
-      allow read, write: if allowed() && request.auth.uid == uid
-        && (request.method == 'delete' || request.resource.data.xj.size() < 20000);
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['id', 'k', 'r', 'w', 'd', 'ts', 'xj'])
+        && request.resource.data.xj is string && request.resource.data.xj.size() < 20000;
     }
-    // 評價：名單上的人都看得到，只能改自己的
+    // 評價：登入的人都看得到，只能改自己的
     match /reviews/{rid} {
-      allow read: if allowed();
-      allow create, update: if allowed()
-        && rid.matches(request.auth.uid + '__.*')
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && rid.matches(request.auth.uid + '__.+')
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['k', 'r', 'w', 's', 't', 'd', 'e', 'tid', 'uid', 'name', 'ts', 'xj'])
         && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= 5
         && request.resource.data.t is string && request.resource.data.t.size() <= 2000
-        && request.resource.data.xj.size() < 20000;
-      allow delete: if allowed() && resource.data.uid == request.auth.uid;
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.tid is string && request.resource.data.tid.size() <= 300
+        && request.resource.data.xj is string && request.resource.data.xj.size() < 20000;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
     }
   }
 }

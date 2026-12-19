@@ -1,4 +1,4 @@
-// Optional Google sign-in and shared reviews via Firebase.
+// Optional Google sign-in and shared reviews via Firebase. Anyone signed in with Google can read and post.
 // Runs only when firebase-config.js holds a config. If Google can't be reached,
 // the site keeps working with saves stored in this browser.
 const A = window.APP, cfg = window.FIREBASE_CONFIG;
@@ -34,17 +34,14 @@ async function start() {
   au.onAuthStateChanged(auth, async u => {
     unsubs.forEach(f => f()); unsubs = [];
     if (!u) { A.signedOut(); return; }
-    // The allowlist check: reading config/allowlist only succeeds for listed emails.
-    try { await fs.getDoc(fs.doc(db, 'config', 'allowlist')); }
-    catch (e) {
-      if (e.code === 'permission-denied') { A.notAllowed(); au.signOut(auth); }
-      else A.cloudError(e);
-      return;
-    }
+    // Owner check: emails listed in config/admins may remove anyone's review.
+    let admin = false;
+    try { const a = await fs.getDoc(fs.doc(db, 'config', 'admins')); admin = !!(a.exists() && (a.data().emails || []).includes(u.email)); }
+    catch (e) { admin = false; }
     const favCol = fs.collection(db, 'users', u.uid, 'favs');
     const revCol = fs.collection(db, 'reviews');
     const pack = o => { const { x, ...rest } = o; return { ...rest, xj: JSON.stringify(x) }; };
-    const unpack = d => { const o = d.data(); try { o.x = JSON.parse(o.xj || '{}'); } catch (e) { o.x = {}; } delete o.xj; return o; };
+    const unpack = d => { const o = d.data(); o._id = d.id; try { o.x = JSON.parse(o.xj || '{}'); } catch (e) { o.x = {}; } delete o.xj; return o; };
     const cloud = {
       addFav: f => fs.setDoc(fs.doc(favCol, enc(f.id)), pack({ ...f, ts: f.ts || Date.now() })),
       delFav: id => fs.deleteDoc(fs.doc(favCol, enc(id))),
@@ -52,7 +49,9 @@ async function start() {
         k: r.k, x: r.x, r: r.r || 0, w: r.w || '', s: r.s || 0, t: r.t || '', d: r.d || '', e: r.e || '',
         tid: id, uid: u.uid, name: u.displayName || '', ts: Date.now()
       })),
-      delRev: id => fs.deleteDoc(fs.doc(revCol, u.uid + '__' + enc(id)))
+      delRev: id => fs.deleteDoc(fs.doc(revCol, u.uid + '__' + enc(id))),
+      modDel: rid => fs.deleteDoc(fs.doc(revCol, rid)),
+      admin
     };
     A.signedIn(u, cloud);
     const fail = e => A.cloudError(e);
