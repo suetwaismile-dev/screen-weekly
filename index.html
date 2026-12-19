@@ -433,8 +433,8 @@ async function tmdbSearch(qs,key){
  const res=await Promise.all(qs.flatMap(q=>[get(q,'en-US'),get(q,'zh-TW')]));
  const ok=r=>r&&(r.media_type==='movie'||r.media_type==='tv'),em={},zm={},pos={};
  res.forEach((d,j)=>((d&&d.results)||[]).filter(ok).forEach((r,i)=>{const id=r.media_type+r.id;(j%2?zm:em)[id]=r;pos[id]=Math.min(pos[id]===undefined?99:pos[id],i)}));
- const qn=new Set(qs.map(qNorm)),ex=id=>{const e=em[id]||{},z=zm[id]||{};return [e.title,e.name,e.original_title,e.original_name,z.title,z.name].some(t=>t&&qn.has(qNorm(t)))?1:0},pop=id=>(em[id]||zm[id]).popularity||0;
- return Object.keys(pos).sort((a,b)=>(ex(b)-ex(a))||(pos[a]-pos[b])||(pop(b)-pop(a))).slice(0,12).map(id=>{const e=em[id]||zm[id],z=zm[id]||{},mv=e.media_type==='movie';
+ const qn=new Set(qs.map(qNorm)),ex=id=>{const e=em[id]||{},z=zm[id]||{};return [e.title,e.name,e.original_title,e.original_name,z.title,z.name].some(t=>t&&qn.has(qNorm(t)))?1:0},sc=id=>{const r=em[id]||zm[id];return ex(id)*40+Math.log10((r.vote_count||0)+1)*10+Math.log10((r.popularity||0)+1)*3-pos[id]};
+ return Object.keys(pos).sort((a,b)=>sc(b)-sc(a)).slice(0,12).map(id=>{const e=em[id]||zm[id],z=zm[id]||{},mv=e.media_type==='movie';
   const name=e.title||e.name||e.original_title||e.original_name||'',zname=z.title||z.name||'',orig=e.original_title||e.original_name||'',
    yr=String(e.release_date||e.first_air_date||'').slice(0,4),g=(e.genre_ids||[]).map(i=>GEN[i]).filter(Boolean).slice(0,3),
    og=orig&&orig!==name&&orig!==zname?orig:'';
