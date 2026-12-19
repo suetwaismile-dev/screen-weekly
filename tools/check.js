@@ -32,5 +32,13 @@ for (const k of ['movies', 'tv', 'musicals']) {
     seen.add(x.t);
   });
 }
+// 平台篩選用的劇集
+const PLS = ['netflix', 'apple', 'disney', 'paramount'];
+(D.tv.extra || []).forEach((x, i) => {
+  for (const f of ['t', 's', 'pz', 'pe', 'm', 'me', 'rv', 'p']) if (x[f] === undefined || x[f] === '') { console.error(`tv.extra 第 ${i + 1} 筆缺少 ${f}`); bad++; }
+  if (!Array.isArray(x.p) || !x.p.every(p => PLS.includes(p))) { console.error(`tv.extra 第 ${i + 1} 筆平台代碼不對：${x.p}`); bad++; }
+  if (D.tv.items.some(y => y.t === x.t)) { console.error(`tv.extra 和主榜重複：${x.t}`); bad++; }
+});
+D.tv.items.forEach((x, i) => { if (!Array.isArray(x.p)) { console.error(`tv 第 ${i + 1} 名缺少平台 p`); bad++; } });
 if (bad) { console.error(`共 ${bad} 個問題`); process.exit(1); }
 console.log('OK：三類各 10 部，欄位齊全。');
