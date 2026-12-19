@@ -56,6 +56,7 @@
 2. **`const X={movies:[…],tv:[…],musicals:[…]}`**：和 `D` 同順序，每部一列 `[圖片網址, 官方頁面網址, 官方頁面按鈕文字, 全部影評網址]`。
    - 圖片：電影和劇集用 Metacritic 頁面的 og:image；音樂劇用 Broadway Scorecard 頁面的海報。找不到就填 `''`（會顯示片名色塊）。
    - 官方頁面按鈕文字若是新的，要在 `OLEN` 加上英文對照。
+   - 評分徽章會自動連到分數來源：Metacritic 分數連到這部作品的 Metacritic 頁（由「全部影評網址」推出，電影寫成 `MC+'movie/<名稱>/critic-reviews/'`，劇集寫成 `MC+'tv/<名稱>/season-<季>/'`）；音樂劇 CriticScore 連到 `BS+'<名稱>'` 的 Broadway Scorecard 頁。所以這一欄一定要填作品自己的頁面，不要填榜單或分類頁。
 3. **`const EN={movies:[…],tv:[…],musicals:[…]}`**：和 `D` 同順序，每部一列 `[英文資訊行, 英文影評要點, 英文動態]`。下面三行 `leadEn` 是各類的英文說明。
 4. **觀看平台（只有劇集）：** 主榜每部劇集的平台寫在 `D.tv.items` 後面那一行陣列（例如 `['disney'],['netflix'],…`，和名次同順序；不在這四個平台就寫 `[]`）。`D.tv.extra` 是平台篩選用的其他劇集，欄位同上，另外必須有 `p`（平台代碼陣列）、`rv`（Metacritic 劇季頁），`img` 可空，不需要 `o` 和 `n`。平台代碼：`netflix`、`apple`、`disney`、`paramount`。
    - 來源：Metacritic 的「在哪看」清單（美國），網址 `https://www.metacritic.com/browse/tv/<平台>/all/current-year/metascore/`，平台填 `netflix`、`apple-tv-plus`、`disney-plus`、`paramount-plus`。每個平台取前 10 名（不足 10 就全取），再補上主榜裡屬於該平台、但清單漏掉的劇集（例如 CBS 的劇算 Paramount+）。
