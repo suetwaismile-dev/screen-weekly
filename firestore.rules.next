@@ -1,5 +1,6 @@
 rules_version = '2';
-// 評價有三種可見範圍：v == 'pub' 公開（登入的人都看得到）、'priv' 私人（只有本人）、'some' 部分可見（本人和 vis 名單裡的人）。
+// 評價有三種：公開（reviews，v == 'pub'，登入的人都看得到）、私人（reviews，v == 'priv'，只有本人）、
+// 匿名（anon 集合，文件裡沒有作者資料；作者和文件的對應記在 users/{uid}/anon，只有本人讀得到）。
 // 每個人只能新增、修改、刪除自己的收藏和評價。
 // 站主（config/admins 文件裡 emails 陣列中的帳號）可以刪除任何人的評價。
 service cloud.firestore {
@@ -23,27 +24,40 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['id', 'k', 'r', 'w', 'd', 'ts', 'xj'])
         && request.resource.data.xj is string && request.resource.data.xj.size() < 20000;
     }
-    // 用過網站的人：登入的人都看得到名字，只能寫自己的
-    match /profiles/{uid} {
-      allow read: if signedIn();
+    // 匿名評價和作者的對應，只有本人看得到
+    match /users/{uid}/anon/{rid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'ts'])
-        && request.resource.data.name is string && request.resource.data.name.size() <= 100;
-      allow delete: if signedIn() && request.auth.uid == uid;
+        && request.resource.data.keys().hasOnly(['tid', 'ts'])
+        && request.resource.data.tid is string && request.resource.data.tid.size() <= 300;
+    }
+    // 匿名評價：登入的人都看得到，但文件裡沒有作者；只有在 users/{自己}/anon 有對應的人能改、刪
+    match /anon/{rid} {
+      function okAnon() {
+        return request.resource.data.keys().hasOnly(['k', 'r', 'w', 's', 't', 'd', 'e', 'tid', 'ts', 'xj', 'v'])
+          && request.resource.data.v == 'anon'
+          && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= 5
+          && request.resource.data.t is string && request.resource.data.t.size() <= 2000
+          && request.resource.data.tid is string && request.resource.data.tid.size() <= 300
+          && request.resource.data.xj is string && request.resource.data.xj.size() < 20000;
+      }
+      allow read: if signedIn();
+      allow create: if signedIn() && okAnon()
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/anon/$(rid));
+      allow update: if signedIn() && okAnon()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid)/anon/$(rid));
+      allow delete: if signedIn() && (exists(/databases/$(database)/documents/users/$(request.auth.uid)/anon/$(rid)) || isAdmin());
     }
     // 評價：按可見範圍給人看，只能改自己的
     match /reviews/{rid} {
       allow read: if signedIn() && (
         resource.data.uid == request.auth.uid
-        || resource.data.v == 'pub'
-        || request.auth.uid in resource.data.vis);
+        || resource.data.v == 'pub');
       allow create, update: if signedIn()
         && rid.matches(request.auth.uid + '__.+')
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['k', 'r', 'w', 's', 't', 'd', 'e', 'tid', 'uid', 'name', 'ts', 'xj', 'v', 'vis'])
-        && request.resource.data.v in ['pub', 'priv', 'some']
-        && request.resource.data.vis is list && request.resource.data.vis.size() <= 50
-        && (request.resource.data.v == 'some' || request.resource.data.vis.size() == 0)
+        && request.resource.data.keys().hasOnly(['k', 'r', 'w', 's', 't', 'd', 'e', 'tid', 'uid', 'name', 'ts', 'xj', 'v'])
+        && request.resource.data.v in ['pub', 'priv']
         && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= 5
         && request.resource.data.t is string && request.resource.data.t.size() <= 2000
         && request.resource.data.name is string && request.resource.data.name.size() <= 100
