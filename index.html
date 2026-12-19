@@ -8,22 +8,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#7a1226">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#2a0710" id="tcolor">
+<link rel="icon" href="icons/sw-black.png" id="favicon">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>(function(){var p="black";try{p=localStorage.getItem("screenTop10Pal")==="red"?"red":"black"}catch(e){}document.documentElement.dataset.pal=p;if(p==="red"){document.getElementById("favicon").href="icons/sw-red.png";document.getElementById("tcolor").content="#9d1b33"}})()</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="影窗">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#140b0e);--ink:light-dark(#1d1416,#f3eaec);--soft:light-dark(#6b5a5e,#b9a7ab);--card:light-dark(#ffffff,#1f1215);--line:light-dark(#ecdfe2,#3a2328);--red:#9d1b33;--deep:light-dark(#7a1226,#5c0d1c);--spot:#ffd84d;--chip:light-dark(#f6e7ea,#2c1a1e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0f0809;--ink:#f3eaec;--soft:#b9a7ab;--card:#1c1013;--line:#3a2328;--red:#9d1b33;--rt:#f0566e;--deep:#2a0710;--head:#2a0710;--spot:#ffd84d;--chip:#2c1a1e;--sel:#9d1b33;--selt:#fff}
+:root[data-pal=red]{--bg:#7a1226;--ink:#f8eef0;--soft:#e2cbd0;--card:#1a0a0e;--line:#4a1a24;--deep:#1a0a0e;--head:#9d1b33;--chip:#2a1217;--sel:#1a0a0e;--selt:#ffd84d}
+.logo{display:block;width:64px;height:64px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+header{background:var(--head);color:#fff;position:relative;overflow:hidden}
 header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:clamp(28px,5vw,56px)}
 h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:700}
 header p{margin:0;max-width:34em;color:#f4dfe3}
@@ -41,7 +43,7 @@ nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-block:10px;align-items:cen
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .en2{color:var(--soft)}
 nav button{font:500 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-nav button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+nav button[aria-selected=true]{background:var(--sel);border-color:var(--sel);color:var(--selt)}
 nav button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--spot);outline-offset:2px}
 main .wrap{padding-block:28px 8px}
 .lead{margin:0 0 20px;color:var(--soft);font-size:15px}
@@ -62,29 +64,29 @@ li.musicals .pic{aspect-ratio:2/3}
 .mine{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .btn{background:none;font-family:inherit;cursor:pointer}.btn.solid{background:var(--red);color:#fff}
 .rate{display:flex;align-items:center;gap:2px;flex-wrap:wrap;margin:4px 0 8px}
-.star{width:44px;height:44px;border:0;background:none;color:var(--red);font-size:28px;cursor:pointer;padding:0}
+.star{width:44px;height:44px;border:0;background:none;color:var(--rt);font-size:28px;cursor:pointer;padding:0}
 .star:focus-visible{outline:3px solid var(--spot)}
 .rnum{font-size:14px;color:var(--soft);margin-left:6px}
-.myrate{color:var(--red);font-size:20px}
+.myrate{color:var(--rt);font-size:20px}
 .mytext{margin:4px 0 0;white-space:pre-wrap;font-size:15.5px}
 textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea:focus-visible{outline:3px solid var(--spot);outline-offset:1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 li.sub{list-style:none}li.sub h2{margin:12px 0 0;font-size:20px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--red);color:var(--red);text-decoration:none;font-size:15px;font-weight:500}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rt);color:var(--rt);text-decoration:none;font-size:15px;font-weight:500}
 .btn:hover{background:var(--red);color:#fff}
 .card h2{margin:0;font-size:22px;line-height:1.25}
 .zh{color:var(--soft);font-weight:500;font-size:17px;margin-top:2px}
 .meta{font-size:14px;color:var(--soft)}
 .scores{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .sc{background:var(--chip);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.3}
-.sc b{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--red);margin-right:4px;vertical-align:-2px}
+.sc b{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--rt);margin-right:4px;vertical-align:-2px}
 .plot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
 .plot p{margin:0;font-size:15.5px}
 .plot p+p{border-left:2px solid var(--line);padding-left:16px}
 .plot.one{grid-template-columns:1fr}
-.lab{display:block;font-size:13px;font-weight:700;color:var(--red);margin-bottom:2px}
+.lab{display:block;font-size:13px;font-weight:700;color:var(--rt);margin-bottom:2px}
 .rev{margin:10px 0 0;font-size:15.5px}
 .news{margin:8px 0 0;font-size:14px;color:var(--soft)}
 section.method{background:var(--deep);color:#fff;margin-top:36px}
@@ -104,6 +106,7 @@ footer{padding-block:20px;font-size:13px;color:var(--soft)}
 <header class="band">
  <div class="wrap">
   <div>
+   <img class="logo" id="logo" src="icons/sw-black.png" alt="" width="64" height="64">
    <span class="week" data-en="Week 51, 2026 · updated Dec 19">2026 年第 51 週 · 12 月 19 日更新</span>
    <h1 data-en="ScreenWeekly">影窗 ScreenWeekly</h1>
    <p data-en="The ten highest-rated recent films, TV series and stage musicals. Every score names its source, plots are in Chinese and English, and review highlights are summed up in our own words.">電影、劇集、音樂劇，各選近期評分最高的十部。分數註明來源，劇情中英對照，影評要點用我們自己的話概括。</p>
@@ -142,6 +145,7 @@ footer{padding-block:20px;font-size:13px;color:var(--soft)}
   <button id="tab-favs" role="tab" data-k="favs">收藏與評價</button>
   <button type="button" id="install" class="navb">安裝 App</button><button type="button" id="auth" class="navb" hidden></button>
   <div class="lang" role="group" aria-label="語言 Language"><button type="button" id="lang-zh" data-l="zh">繁中</button><button type="button" id="lang-en" data-l="en">EN</button><button type="button" id="lang-bi" data-l="bi">中英</button></div>
+  <div class="lang pal" role="group" aria-label="主題顏色 Theme"><button type="button" id="pal-black" data-p="black">黑</button><button type="button" id="pal-red" data-p="red">紅</button></div>
  </div>
 </nav>
 
@@ -420,10 +424,14 @@ function installTip(){const ua=navigator.userAgent,E=lang==='en';
  return E?'On a computer: in Chrome or Edge, click the install icon at the right of the address bar, or choose \u201cInstall ScreenWeekly\u201d in the browser menu.':'電腦：在 Chrome 或 Edge 點網址列右邊的安裝圖示，或在瀏覽器選單選「安裝影窗」。'}
 instB.addEventListener('click',async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}help.textContent=installTip();help.hidden=!help.hidden;if(!help.hidden)help.scrollIntoView({block:'nearest'})});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-const langBtns=[...document.querySelectorAll('.lang button')];
+const langBtns=[...document.querySelectorAll('.lang button[data-l]')];
+const PALK='screenTop10Pal',palBtns=[...document.querySelectorAll('.pal button')];
+function applyPal(){const p=document.documentElement.dataset.pal==='red'?'red':'black',E=lang==='en';document.getElementById('logo').src='icons/sw-'+p+'.png';document.getElementById('favicon').href='icons/sw-'+p+'.png';document.getElementById('tcolor').content=p==='red'?'#9d1b33':'#2a0710';
+ palBtns.forEach(b=>{b.setAttribute('aria-pressed',b.dataset.p===p);b.textContent=E?(b.dataset.p==='red'?'Red':'Black'):(b.dataset.p==='red'?'紅':'黑');b.title=E?(b.dataset.p==='red'?'Red theme':'Black theme'):(b.dataset.p==='red'?'紅色為主':'黑色為主')})}
+palBtns.forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.pal=b.dataset.p;try{localStorage.setItem(PALK,b.dataset.p)}catch(e){}applyPal()}));
 function applyLang(){document.documentElement.lang=lang==='en'?'en':'zh-Hant';document.title=lang==='en'?'ScreenWeekly':'影窗 ScreenWeekly';
  document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.zh===undefined)el.dataset.zh=el.innerHTML;el.innerHTML=lang==='en'?el.dataset.en:el.dataset.zh});
- langBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));instB.textContent=T().install;renderAuth();tabs.forEach(b=>{if(b.dataset.k!=='favs')b.textContent=T().tabs[b.dataset.k]})}
+ langBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));applyPal();instB.textContent=T().install;renderAuth();tabs.forEach(b=>{if(b.dataset.k!=='favs')b.textContent=T().tabs[b.dataset.k]})}
 langBtns.forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem(LS,lang)}catch(e){}applyLang();show(cur)}));
 const boot=d=>{applyLang();if(d&&d.editing){editing=d.editing;draft=d.draft||draft}show(location.hash.slice(1))};
 tabs.forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.k;show(b.dataset.k)}));
