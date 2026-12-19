@@ -1,0 +1,55 @@
+rules_version = '2';
+// 評價有三種可見範圍：v == 'pub' 公開（登入的人都看得到）、'priv' 私人（只有本人）、'some' 部分可見（本人和 vis 名單裡的人）。
+// 每個人只能新增、修改、刪除自己的收藏和評價。
+// 站主（config/admins 文件裡 emails 陣列中的帳號）可以刪除任何人的評價。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/admins)
+        && request.auth.token.email in get(/databases/$(database)/documents/config/admins).data.emails;
+    }
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    // 自己的收藏，只有本人看得到
+    match /users/{uid}/favs/{id} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['id', 'k', 'r', 'w', 'd', 'ts', 'xj'])
+        && request.resource.data.xj is string && request.resource.data.xj.size() < 20000;
+    }
+    // 用過網站的人：登入的人都看得到名字，只能寫自己的
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'ts'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    // 評價：按可見範圍給人看，只能改自己的
+    match /reviews/{rid} {
+      allow read: if signedIn() && (
+        resource.data.uid == request.auth.uid
+        || resource.data.v == 'pub'
+        || request.auth.uid in resource.data.vis);
+      allow create, update: if signedIn()
+        && rid.matches(request.auth.uid + '__.+')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['k', 'r', 'w', 's', 't', 'd', 'e', 'tid', 'uid', 'name', 'ts', 'xj', 'v', 'vis'])
+        && request.resource.data.v in ['pub', 'priv', 'some']
+        && request.resource.data.vis is list && request.resource.data.vis.size() <= 50
+        && (request.resource.data.v == 'some' || request.resource.data.vis.size() == 0)
+        && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= 5
+        && request.resource.data.t is string && request.resource.data.t.size() <= 2000
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.tid is string && request.resource.data.tid.size() <= 300
+        && request.resource.data.xj is string && request.resource.data.xj.size() < 20000;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+  }
+}
