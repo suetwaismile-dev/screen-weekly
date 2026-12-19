@@ -1,6 +1,6 @@
 # 影窗 ScreenWeekly
 
-每週更新全球評分最高的電影、劇集和音樂劇各十部，繁中／英文對照。可以安裝成 App。用任何 Google 帳號登入後，收藏和評價會同步到帳號，所有登入的人都看得到彼此的評價。
+每週更新全球評分最高的電影、劇集和音樂劇各十部，繁中、简中、英文和中英對照。可以安裝成 App。用任何 Google 帳號登入後，收藏和評價會同步到帳號。評價可以選公開（顯示名字）、匿名（別人看不到是誰寫的）或私人（只有自己看得到）。
 
 網址：https://suetwaismile-dev.github.io/screen-weekly/
 
@@ -8,10 +8,10 @@
 
 - `index.html`：網站本體，本週榜單資料也在裡面。
 - `firebase-config.js`：登入用的設定，要從 Firebase 複製貼上（見下面第 6 步）。
-- `tmdb-config.js`：搜尋電影和劇集用的 TMDB 金鑰（v3 API Key），由站主自己在 GitHub 上貼入。留空的話只能搜尋音樂劇（音樂劇用 Wikidata，不用金鑰）。
-- `zh-chars.js`：搜尋用的簡體／繁體單字對照表（取自 OpenCC，Apache License 2.0），用簡體、繁體或英文搜尋都會得到同樣的結果。不用改。
+- `tmdb-config.js`：搜尋電影和劇集用的 TMDB 金鑰（v3 API Key），由站主自己在 GitHub 上貼入。留空或 TMDB 連不上時，電影和劇集只會從 Wikidata 找（音樂劇一律用 Wikidata，不用金鑰）。兩邊找到同一部作品時，靠 Wikidata 上的 TMDB 編號合併成一筆。
+- `zh-chars.js`：搜尋用的簡體／繁體單字對照表（取自 OpenCC，Apache License 2.0），用簡體、繁體或英文搜尋都會得到同樣的結果；選「简中」時也用它把頁面逐字轉成簡體。不用改。
 - `cloud.js`：Google 登入、同步收藏和共享評價。
-- `firestore.rules`：資料庫的權限規則：登入的人都能看評價，每個人只能改自己的收藏和評價，站主可以刪除任何評價。
+- `firestore.rules`：資料庫的權限規則：登入的人能看公開和匿名評價，私人評價只有作者看得到；每個人只能改自己的收藏和評價，站主可以刪除任何評價。匿名評價存在 `anon` 集合裡，裡面沒有作者的帳號、名字或電子郵件，作者和評價的對應只存在作者自己才讀得到的 `users/<uid>/anon`；站主在 Firebase 主控台仍然看得到是誰寫的。
 - `manifest.webmanifest`、`sw.js`、`icons/`：讓網站可以安裝成 App、離線也能打開。
 
 ## 開啟 Google 登入（Firebase，免費，不用綁卡）
@@ -59,10 +59,10 @@
    - 官方頁面按鈕文字若是新的，要在 `OLEN` 加上英文對照。
    - 評分徽章會自動連到分數來源：Metacritic 分數連到這部作品的 Metacritic 頁（由「全部影評網址」推出，電影寫成 `MC+'movie/<名稱>/critic-reviews/'`，劇集寫成 `MC+'tv/<名稱>/season-<季>/'`）；音樂劇 CriticScore 連到 `BS+'<名稱>'` 的 Broadway Scorecard 頁。所以這一欄一定要填作品自己的頁面，不要填榜單或分類頁。
 3. **`const EN={movies:[…],tv:[…],musicals:[…]}`**：和 `D` 同順序，每部一列 `[英文資訊行, 英文影評要點, 英文動態]`。下面三行 `leadEn` 是各類的英文說明。
-4. **觀看平台（只有劇集）：** 主榜每部劇集的平台寫在 `D.tv.items` 後面那一行陣列（例如 `['disney'],['netflix'],…`，和名次同順序；不在這四個平台就寫 `[]`）。`D.tv.extra` 是平台篩選用的其他劇集，欄位同上，另外必須有 `p`（平台代碼陣列）、`rv`（Metacritic 劇季頁），`img` 可空，不需要 `o` 和 `n`。平台代碼：`netflix`、`apple`、`disney`、`paramount`。
+4. **觀看平台（只有劇集，只用於平台篩選，卡片上不顯示）：** 主榜每部劇集的平台寫在 `D.tv.items` 後面那一行陣列（例如 `['disney'],['netflix'],…`，和名次同順序；不在這四個平台就寫 `[]`）。`D.tv.extra` 是平台篩選用的其他劇集，欄位同上，另外必須有 `p`（平台代碼陣列）、`rv`（Metacritic 劇季頁），`img` 可空，不需要 `o` 和 `n`。平台代碼：`netflix`、`apple`、`disney`、`paramount`。
    - 來源：Metacritic 的「在哪看」清單（美國），網址 `https://www.metacritic.com/browse/tv/<平台>/all/current-year/metascore/`，平台填 `netflix`、`apple-tv-plus`、`disney-plus`、`paramount-plus`。每個平台取前 10 名（不足 10 就全取），再補上主榜裡屬於該平台、但清單漏掉的劇集（例如 CBS 的劇算 Paramount+）。
    - 主榜已有的劇集不要再放進 `extra`。新年度開始時，平台清單改成新年份的首播劇集。
-5. **週次：** `WEEK='2026 年第 51 週'` 常數，以及頁首 `<span class="week" data-en="…">` 的中英文字（例如「2027 年第 1 週 · 1 月 2 日更新」/「Week 1, 2027 · updated Jan 2」）。
+5. **週次：** `WEEK='2026 年第 51 週'` 常數，以及頁首 `<span class="week" data-en="…">` 的中英文字。中間的點要包成 `<span class="wsep"> · </span>`（中文和 `data-en` 都一樣），手機上會變成換行。例如 `2027 年第 1 週<span class="wsep"> · </span>1 月 2 日更新`。
 6. **方法說明：** 頁面下方「本週因…未入選／落選」兩段（中文在標籤內，英文在 `data-en`），每週照實更新。
 
 ### 作品識別碼 `ek`：每部都要填
