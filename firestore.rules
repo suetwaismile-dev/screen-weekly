@@ -1,0 +1,32 @@
+rules_version = '2';
+// 只有名單（config/allowlist 文件裡的 emails 陣列）上的 Google 帳號可以讀寫。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function allowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/config/allowlist)
+        && request.auth.token.email in get(/databases/$(database)/documents/config/allowlist).data.emails;
+    }
+    match /config/{doc} {
+      allow read: if allowed();
+      allow write: if false;
+    }
+    // 每個人自己的收藏，只有本人看得到
+    match /users/{uid}/favs/{id} {
+      allow read, write: if allowed() && request.auth.uid == uid
+        && (request.method == 'delete' || request.resource.data.xj.size() < 20000);
+    }
+    // 評價：名單上的人都看得到，只能改自己的
+    match /reviews/{rid} {
+      allow read: if allowed();
+      allow create, update: if allowed()
+        && rid.matches(request.auth.uid + '__.*')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s <= 5
+        && request.resource.data.t is string && request.resource.data.t.size() <= 2000
+        && request.resource.data.xj.size() < 20000;
+      allow delete: if allowed() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

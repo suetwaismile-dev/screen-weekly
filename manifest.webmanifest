@@ -1,0 +1,16 @@
+{
+  "name": "影窗 ScreenWeekly",
+  "short_name": "影窗",
+  "description": "每週全球評分最高的電影、劇集和音樂劇，繁中／英文對照。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#140b0e",
+  "theme_color": "#7a1226",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
