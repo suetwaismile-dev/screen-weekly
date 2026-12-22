@@ -620,7 +620,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(lo
 const langBtns=[...document.querySelectorAll('.lang button')];
 // 簡中：把頁面上的繁體字逐字轉成簡體，用的是搜尋已經在用的 OpenCC 對照表；中英版跟著上次選的中文字體
 let zhMO=null;const zhOrig=[];const ZATTR=['placeholder','aria-label','title','data-short'];
-const ZPH={'搜尋':'搜索','登入':'登录','登出':'退出登录','連結':'链接','資料':'数据','戲院':'影院','主畫面':'主屏幕','帳號':'账号','螢幕':'屏幕','帶著':'带着','跟著':'跟着','看著':'看着','接著':'接着','隨著':'随着','有著':'有着','沿著':'沿着','意味著':'意味着','著急':'着急','寫著':'写着','靠著':'靠着','為著':'为着'},ZPR=new RegExp(Object.keys(ZPH).join('|'),'g');
+const ZPH={'搜尋':'搜索','登入':'登录','登出':'退出登录','連結':'链接','資料':'数据','在戲院':'在影院','主畫面':'主屏幕','帳號':'账号','螢幕':'屏幕','帶著':'带着','跟著':'跟着','看著':'看着','接著':'接着','隨著':'随着','有著':'有着','沿著':'沿着','意味著':'意味着','著急':'着急','寫著':'写着','靠著':'靠着','為著':'为着'},ZPR=new RegExp(Object.keys(ZPH).join('|'),'g');
 const zhConv=(m,t)=>Array.from(t.replace(ZPR,w=>ZPH[w])).map(c=>m.get(c)||c).join('');
 function zhAttr(m,n){for(const a of ZATTR){const v=n.getAttribute&&n.getAttribute(a);if(v&&/[\u3400-\u9fff]/.test(v)){const c=zhConv(m,v);if(c!==v){zhOrig.push([n,a,v,c]);n.setAttribute(a,c)}}}}
 function zhWalk(m,n){if(n.nodeType===3){const p=n.parentNode,v=n.nodeValue;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||!/[\u3400-\u9fff]/.test(v))return;const c=zhConv(m,v);if(c!==v){zhOrig.push([n,null,v,c]);n.nodeValue=c}}else if(n.nodeType===1){zhAttr(m,n);if(!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.nodeName))for(const k of [...n.childNodes])zhWalk(m,k)}}
