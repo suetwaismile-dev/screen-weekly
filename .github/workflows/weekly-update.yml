@@ -1,0 +1,55 @@
+name: ScreenWeekly weekly update
+
+on:
+  schedule:
+    - cron: '0 0 * * 6'   # UTC 00:00 = 北京时间每周六 08:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Python deps
+        run: pip install --no-cache-dir google-genai
+
+      - name: Update weekly lists in index.html
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          TZ: Asia/Shanghai
+        run: python3 tools/weekly_update.py
+
+      - name: Validate index.html
+        run: node tools/check.js
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "没有新变动，跳过提交"
+            exit 0
+          fi
+          WEEK=$(TZ=Asia/Shanghai date +%-V)
+          git commit -m "第 ${WEEK} 週榜單更新"
+          git pull --rebase origin main
+          git push origin main
